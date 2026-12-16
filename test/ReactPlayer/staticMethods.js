@@ -15,6 +15,27 @@ test('canPlay()', (t) => {
   t.notOk(ReactPlayer.canPlay('http://example.com/random/path'));
 });
 
+test('canEnablePIP() checks the first matching player', (t) => {
+  const src = 'https://example.com/video.mp4';
+  const customPlayer = {
+    key: 'custom',
+    player: 'video',
+    canPlay: (url) => url === src,
+  };
+
+  t.ok(ReactPlayer.canEnablePIP(src));
+  t.notOk(ReactPlayer.canEnablePIP('https://example.com/unknown'));
+  ReactPlayer.addCustomPlayer(customPlayer);
+  try {
+    t.notOk(ReactPlayer.canEnablePIP(src));
+    customPlayer.canEnablePIP = () => true;
+    t.ok(ReactPlayer.canEnablePIP(src));
+  } finally {
+    ReactPlayer.removeCustomPlayers();
+  }
+  t.ok(ReactPlayer.canEnablePIP(src));
+});
+
 test('addCustomPlayer()', (t) => {
   const CustomPlayer = React.forwardRef(() => <video />);
   CustomPlayer.displayName = 'CustomPlayer';

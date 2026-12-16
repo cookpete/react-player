@@ -129,8 +129,8 @@ export const createReactPlayer = (players: PlayerEntry[], playerFallback: Player
   ReactPlayer.canEnablePIP = (src?: string) => {
     if (src) {
       for (const Player of [...customPlayers, ...players]) {
-        if (Player.canPlay(src) && Player.canEnablePIP?.()) {
-          return true;
+        if (Player.canPlay(src)) {
+          return Boolean(Player.canEnablePIP?.());
         }
       }
     }
